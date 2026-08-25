@@ -10,7 +10,14 @@ codebase or a huge prior conversation.
 > issues**) *and* append a dated entry to [`WORK-LOG.md`](./WORK-LOG.md). This file is the
 > snapshot; `WORK-LOG.md` is the full history. Keep this file short.
 
-**Last updated:** 2026-08-21 — **🔴 Legal pages were DOWN; restored + repo is now public.** Every
+**Last updated:** 2026-08-25 — **Sarvam AI experiment sandbox added (`experiments/sarvam/`)** for
+India-first voice/language (Indian audience: English exercise names, everything else in the user's
+language). Standalone tsx scripts (no app imports, no new deps): chat smoke (`sarvam-30b` — note
+`sarvam-m` is deprecated), saaras:v3 STT mode bakeoff (`transcribe`/`codemix`/`translate`),
+Hinglish→structured-sets parse, UI-string translation probe, + a copy-ready `transcribe-sarvam`
+edge-function sketch. Needs a `SARVAM_API_KEY` in `.env` (dashboard.sarvam.ai, free credits) — not
+yet run live. README there = full step-by-step + promotion path. `tsc` clean. Prior:
+**🔴 Legal pages were DOWN; restored + repo is now public.** Every
 `dhruvsb.github.io/kratos/**` URL was 404ing — the Pages site died when this repo's original
 (web-uploaded) history was replaced with the app source on 2026-08-20. That broke the in-app Privacy
 Policy link compiled into **build 1.0.0 (2)** (5.1.1 rejection risk) *and* the Support/Marketing URLs

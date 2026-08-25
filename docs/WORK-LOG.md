@@ -7,6 +7,32 @@ status table/decisions — don't let the two drift apart.
 
 ---
 
+## 2026-08-25 — Sarvam AI experiment sandbox (India-first voice/language, `experiments/sarvam/`)
+
+Exploration for rolling voice logging out to a general Indian audience: exercise names stay
+English, everything around them in the user's language. Built a **standalone** harness (nothing
+imported by app code, no new deps — fetch + tsx + zod + dotenv already in the repo) evaluating
+Sarvam AI against the current OpenAI pipeline:
+
+- **`experiments/sarvam/`** — `sarvam.ts` (minimal fetch client: chat / speech-to-text /
+  translate), `01-chat-smoke`, `02-stt` (one clip → saaras:v3 `transcribe`/`codemix`/`translate`
+  modes side by side — the folder's key decision), `03-parse-workout` (Hinglish/Devanagari
+  utterance → sarvam-30b → zod-validated sets JSON with English exercise names, kg),
+  `04-translate-ui` (UI strings, formal vs code-mixed), plus `edge/transcribe-sarvam.ts`, a
+  copy-ready auth-guarded Supabase edge-function twin of `transcribe` (key server-side, per the
+  hard rule). npm scripts `sarvam:{chat,stt,parse,translate}`; README carries the full
+  step-by-step (key at dashboard.sarvam.ai → `.env` → smoke → clips → bakeoff → promotion path
+  through the existing `bakeoff/`+`eval/` machinery).
+- **API facts verified 2026-08** (docs are egress-blocked from this sandbox; gathered via search):
+  chat = `sarvam-30b`/`sarvam-105b` on OpenAI-compatible `/v1/chat/completions` (**`sarvam-m` is
+  deprecated + rejected**); ASR default = `saaras:v3` with the mode set above; header
+  `api-subscription-key`. Endpoint shapes are best-effort until run against a real key.
+- **Not run live** — no `SARVAM_API_KEY` here. `tsc --noEmit` clean (experiments included in the
+  tsc graph; the edge sketch type-checks via a narrow `declare const Deno`). First real run =
+  steps 1–5 of the README.
+
+---
+
 ## 2026-08-21 (later) — Legal pages were 404ing; Pages restored, repo made public
 
 Caught while drafting the Guideline 2.1 reply: the privacy-policy URL quoted in the reply didn't
