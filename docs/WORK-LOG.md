@@ -7,6 +7,34 @@ status table/decisions — don't let the two drift apart.
 
 ---
 
+## 2026-08-26 — The 2.1 reply was never going to be answered: a reply is not a resubmission
+
+Five days of silence after the Guideline 2.1 reply went out on 2026-08-21. Nothing is wrong with the
+reply — the submission simply isn't in a queue.
+
+- **What the state actually means.** Submission = **Unresolved Issues**, item `iOS App 1.0.0` =
+  **Rejected (2.1.0 Performance: App Completeness)**. A rejected version is *out* of review; no reviewer
+  is assigned to it and none will be by a message. Apple's help is explicit that you correspond with App
+  Review **"until you resubmit to App Review"**, and that unresolved issues are cleared by editing (or
+  removing) each rejected item and then pressing **Resubmit to App Review**. The greyed-out Resubmit
+  button is the tell: it enables only once a rejected item has been edited, and nothing had been.
+- **Where the bad advice came from.** `REVIEW-REPLY-2.1-INFORMATION-NEEDED.md` told the owner *"don't
+  touch Resubmit to App Review until Apple replies: resubmitting ends the correspondence."* True about
+  the thread, wrong about the outcome — it traded five days for a conversation Apple was under no
+  obligation to continue. That line is now corrected in place with the reasoning kept visible.
+- **New [`RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md)** — the ordered path back into
+  review: edit the item (also what un-greys Resubmit) → paste the seven-item answer into **App Review
+  Information → Notes** (message attachments and thread text do *not* travel with a resubmission, so the
+  screen recording needs a hosted URL in Notes) → re-verify the demo login on a device → `curl` the legal
+  URLs → Resubmit. Build **1.0.0 (2)** goes back as-is; 2.1 *Information Needed* needs no new binary.
+- **Unchanged:** the demo password stays `KratosReview2026!` until approval (rotating mid-review breaks
+  the reviewer's sign-in — 2026-08-21 decision stands).
+- **Not verified from this session:** `dhruvsb.github.io` is blocked by the cloud sandbox's egress proxy,
+  so the two legal URLs could not be `curl`ed here. `legal/privacy-policy.html` and `legal/support.html`
+  are confirmed present on `main` via the GitHub API; the live 200 check is an owner action in step 5.
+
+---
+
 ## 2026-08-21 (later) — Legal pages were 404ing; Pages restored, repo made public
 
 Caught while drafting the Guideline 2.1 reply: the privacy-policy URL quoted in the reply didn't

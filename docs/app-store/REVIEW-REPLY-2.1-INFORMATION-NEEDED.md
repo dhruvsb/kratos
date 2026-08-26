@@ -4,8 +4,16 @@
 **Reply to App Review** (button sits under the message thread). Paste the block below into the Reply
 field — it is **≤ 4,000 characters**, which is that field's hard cap — and attach the screen recording
 with **Attach File**. Paste the same text into **App Review Information → Notes** so it persists on
-future submissions. Don't touch **Resubmit to App Review** until Apple replies: resubmitting ends the
-correspondence.
+future submissions.
+
+> ⚠️ **A reply is not a resubmission — correcting the original instruction in this file.** An earlier
+> version said *"don't touch Resubmit to App Review until Apple replies."* That was wrong and it cost
+> five days of silence (replied 2026-08-21, nothing back by 2026-08-26). The version row reads
+> **Rejected** and the submission reads **Unresolved Issues** — that state is *not* a queue. Nothing is
+> scheduled to look at it. Apple's own help says you can correspond with App Review **"until you
+> resubmit to App Review,"** and that a submission with unresolved issues is cleared only by editing
+> (or removing) each rejected item and then pressing **Resubmit to App Review**. Send the reply *and*
+> then resubmit — see [`RESUBMIT-CHECKLIST.md`](./RESUBMIT-CHECKLIST.md).
 
 **Before you send — two things only you can do:**
 1. **Record the screen capture on a physical iPhone** (item 1). Shot list is at the bottom of this file.

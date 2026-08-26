@@ -10,7 +10,18 @@ codebase or a huge prior conversation.
 > issues**) *and* append a dated entry to [`WORK-LOG.md`](./WORK-LOG.md). This file is the
 > snapshot; `WORK-LOG.md` is the full history. Keep this file short.
 
-**Last updated:** 2026-08-21 — **🔴 Legal pages were DOWN; restored + repo is now public.** Every
+**Last updated:** 2026-08-26 — **🔴 ACTION REQUIRED: the 2.1 reply is not a resubmission — press
+Resubmit to App Review.** The seven-item Guideline 2.1 answer was sent 2026-08-21 and Apple has been
+silent for five days, which is the expected result: the submission sits at **Unresolved Issues** with
+`iOS App 1.0.0` **Rejected**, and a rejected version is *out* of the queue — a reply never puts it back.
+Apple's help: you correspond **"until you resubmit."** The greyed-out **Resubmit to App Review** button
+enables only after a rejected item is **edited**. Ordered path in the new
+**[`docs/app-store/RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md)**: Edit the item → paste the
+seven-item answer into **App Review Information → Notes** (attachments/thread text do *not* carry over —
+host the screen recording and link it) → re-test the demo login on a device → `curl` both legal URLs → **Resubmit**.
+Build **1.0.0 (2)** goes back unchanged; 2.1 *Information Needed* needs no new binary. The wrong "don't
+touch Resubmit until Apple replies" line in `REVIEW-REPLY-2.1-INFORMATION-NEEDED.md` is corrected.
+Prior: **🔴 Legal pages were DOWN; restored + repo is now public.** Every
 `dhruvsb.github.io/kratos/**` URL was 404ing — the Pages site died when this repo's original
 (web-uploaded) history was replaced with the app source on 2026-08-20. That broke the in-app Privacy
 Policy link compiled into **build 1.0.0 (2)** (5.1.1 rejection risk) *and* the Support/Marketing URLs
@@ -436,6 +447,13 @@ native-`UITabBar` drag-lens glass — deferred, keeping the custom pill+FAB.
 
 ## Pending actions (owner: user / next session)
 
+- [ ] **🔴 RESUBMIT build 1.0.0 (2) to App Review** — the 2.1 reply (sent 2026-08-21) is correspondence,
+      not a resubmission; the version is Rejected/Unresolved Issues and therefore in no queue. Follow
+      [`app-store/RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md): **Edit** the item (that's what
+      enables the greyed **Resubmit to App Review**) → seven-item answer into **App Review Information →
+      Notes** + a hosted link to the screen recording (attachments don't carry over) → re-test
+      `appreview@kratos.app` sign-in on a device → `curl` both legal URLs for **200** → **Resubmit**. No new
+      binary needed. Do **not** rotate the demo password until approval.
 - [x] ~~**Apply the exercise-audit changes to the live DB (#52 / #44)**~~ — **done 2026-08-15**: migration `0011`
       pushed (`supabase db push`, dry-run-confirmed) + `npx tsx scripts/update-exercise-metadata.ts` (150 updated
       in place, 6 inserted, 198 aliases). Verified live: 156 seeded, `weighted_bodyweight`=20, Back Extension
