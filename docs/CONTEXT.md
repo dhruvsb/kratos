@@ -16,9 +16,11 @@ silent for five days, which is the expected result: the submission sits at **Unr
 `iOS App 1.0.0` **Rejected**, and a rejected version is *out* of the queue — a reply never puts it back.
 Apple's help: you correspond **"until you resubmit."** The greyed-out **Resubmit to App Review** button
 enables only after a rejected item is **edited**. Ordered path in the new
-**[`docs/app-store/RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md)**: Edit the item → paste the
-seven-item answer into **App Review Information → Notes** (attachments/thread text do *not* carry over —
-host the screen recording and link it) → re-test the demo login on a device → `curl` both legal URLs → **Resubmit**.
+**[`docs/app-store/RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md)**, which now also carries the
+**merged 3,727-char Notes block** to paste: Edit the item → that block into **App Review Information → Notes**
+(the pre-rejection §5b notes never answer items 2/5/6/7) → recording in that page's **Attachment** field →
+re-test the demo login on a device → `curl` both legal URLs → **Save → Update Review → Resubmit to App Review**
+(three buttons; stopping at *Update Review* leaves the submission at Unresolved Issues).
 Build **1.0.0 (2)** goes back unchanged; 2.1 *Information Needed* needs no new binary. The wrong "don't
 touch Resubmit until Apple replies" line in `REVIEW-REPLY-2.1-INFORMATION-NEEDED.md` is corrected.
 Prior: **🔴 Legal pages were DOWN; restored + repo is now public.** Every
@@ -449,10 +451,11 @@ native-`UITabBar` drag-lens glass — deferred, keeping the custom pill+FAB.
 
 - [ ] **🔴 RESUBMIT build 1.0.0 (2) to App Review** — the 2.1 reply (sent 2026-08-21) is correspondence,
       not a resubmission; the version is Rejected/Unresolved Issues and therefore in no queue. Follow
-      [`app-store/RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md): **Edit** the item (that's what
-      enables the greyed **Resubmit to App Review**) → seven-item answer into **App Review Information →
-      Notes** + a hosted link to the screen recording (attachments don't carry over) → re-test
-      `appreview@kratos.app` sign-in on a device → `curl` both legal URLs for **200** → **Resubmit**. No new
+      [`app-store/RESUBMIT-CHECKLIST.md`](./app-store/RESUBMIT-CHECKLIST.md): **Edit** the item → the merged
+      3,727-char block from that file into **App Review Information → Notes** (the notes live in ASC today
+      are the pre-rejection §5b text and answer none of items 2/5/6/7) → recording in that page's
+      **Attachment** field → re-test `appreview@kratos.app` sign-in on a device → `curl` both legal URLs for
+      **200** → **Save → Update Review → Resubmit to App Review** (all three; the first two do not requeue). No new
       binary needed. Do **not** rotate the demo password until approval.
 - [x] ~~**Apply the exercise-audit changes to the live DB (#52 / #44)**~~ — **done 2026-08-15**: migration `0011`
       pushed (`supabase db push`, dry-run-confirmed) + `npx tsx scripts/update-exercise-metadata.ts` (150 updated

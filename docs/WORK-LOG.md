@@ -27,6 +27,13 @@ reply — the submission simply isn't in a queue.
   Information → Notes** (message attachments and thread text do *not* travel with a resubmission, so the
   screen recording needs a hosted URL in Notes) → re-verify the demo login on a device → `curl` the legal
   URLs → Resubmit. Build **1.0.0 (2)** goes back as-is; 2.1 *Information Needed* needs no new binary.
+- **Follow-up the same day, from a screenshot of the edit page.** Two corrections to the checklist:
+  App Review Information has a native **Attachment** field (the recording is in it — no external hosting
+  needed, contrary to what this file first said), and the requeue is **three** buttons, `Save` →
+  `Update Review` → `Resubmit to App Review`, of which only the last returns the version to the queue.
+  Also caught that the Notes field still held the **pre-rejection §5b text**, which answers none of Apple's
+  items 2, 5, 6 or 7 — the checklist now carries a merged **3,727-char** block (sign-in instructions + all
+  seven answers) sized to the field's 4,000-char cap.
 - **Unchanged:** the demo password stays `KratosReview2026!` until approval (rotating mid-review breaks
   the reviewer's sign-in — 2026-08-21 decision stands).
 - **Not verified from this session:** `dhruvsb.github.io` is blocked by the cloud sandbox's egress proxy,
