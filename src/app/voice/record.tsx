@@ -61,8 +61,9 @@ export default function VoiceRecordScreen() {
   const profile = useProfile();
   const unit: Unit = profile.data?.default_unit ?? 'kg';
 
-  // AI data-sharing consent (Guideline 5.1.2). No audio is captured until the user
-  // has agreed to send it to OpenAI; the choice is persisted + revocable in Settings.
+  // AI data-sharing consent (Guideline 5.1.2). The native microphone decision is
+  // requested FIRST; if granted, this separate consent must still be accepted
+  // before audio capture or upload begins.
   const settings = useSettings();
   const updateSettings = useUpdateSettings();
   const consented = settings.data?.voiceAiConsent ?? false;
@@ -70,12 +71,15 @@ export default function VoiceRecordScreen() {
   const [mockIntent, setMockIntent] = useState<MockIntent>('log');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Mic access refused (or refused on an earlier run): the screen stops pretending
-  // to record and turns into a one-tap route to iOS Settings.
-  const [micBlocked, setMicBlocked] = useState(false);
+  // `checking` renders no custom message: the native iOS prompt is the first and
+  // only permission UI after a user taps the microphone entry point.
+  const [micAccess, setMicAccess] = useState<'checking' | 'granted' | 'denied'>(
+    MOCK_VOICE ? 'granted' : 'checking'
+  );
 
   // Real recorder (only driven when !MOCK_VOICE). Hooks must run unconditionally.
   const recorder = useAudioRecorder(RECORDING_OPTIONS);
+  const permissionRequestedRef = useRef(false);
   const startedRef = useRef(false);
   const recordingRef = useRef(false);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -104,24 +108,23 @@ export default function VoiceRecordScreen() {
     }
   }, [recorder]);
 
-  // Start the real recording once consent is granted, and self-drive the timer +
-  // meter. Gated on `consented` so the mic is never opened before the user agrees
-  // to the OpenAI upload (5.1.2); fires the moment consent flips true.
+  // Ask iOS directly, with no app-authored pre-prompt. Navigation here only occurs
+  // from an explicit microphone action, so the request is contextual and expected.
   useEffect(() => {
-    if (MOCK_VOICE || startedRef.current || !consented) return;
+    if (MOCK_VOICE || permissionRequestedRef.current) return;
+    permissionRequestedRef.current = true;
+    void ensureMicPermission()
+      .then((allowed) => setMicAccess(allowed ? 'granted' : 'denied'))
+      .catch(() => setMicAccess('denied'));
+  }, []);
+
+  // Start the real recording only after BOTH independent choices are complete:
+  // native microphone access first, then explicit OpenAI data-sharing consent.
+  useEffect(() => {
+    if (MOCK_VOICE || startedRef.current || micAccess !== 'granted' || !consented) return;
     startedRef.current = true;
     (async () => {
       try {
-        // Shows the native iOS microphone alert on a first run. `explain: false`
-        // suppresses the "access is off" alert — this screen already says so
-        // inline and carries its own Open Settings button, and stacking a modal
-        // on top of that reads as nagging.
-        const allowed = await ensureMicPermission(false);
-        if (!allowed) {
-          setMicBlocked(true);
-          setError('Turn on the microphone to log sets by voice.');
-          return;
-        }
         await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
         await recorder.prepareToRecordAsync();
         recorder.record();
@@ -142,7 +145,7 @@ export default function VoiceRecordScreen() {
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [consented]);
+  }, [consented, micAccess]);
 
   // Stop the mic if the screen unmounts mid-recording (kept separate from the
   // consent-gated start effect so it always runs on teardown).
@@ -194,7 +197,7 @@ export default function VoiceRecordScreen() {
     else router.replace('/');
   }
 
-  // Persist the AI-sharing consent; the start effect above then opens the mic.
+  // Persist the AI-sharing consent; the start effect above then opens the recorder.
   function grantConsent() {
     updateSettings.mutate({ voiceAiConsent: true });
   }
@@ -248,17 +251,23 @@ export default function VoiceRecordScreen() {
     opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
   });
 
-  // Consent gate (5.1.2): on the real path, don't open the mic until the user has
-  // agreed to send audio to OpenAI. Wait for the persisted flag to load first so a
-  // returning (already-consented) user never sees the gate flash.
+  // Approval-critical ordering:
+  // 1. While iOS is deciding, render no custom permission message.
+  // 2. If denied, show only the post-decision blocked state + Open Settings.
+  // 3. If granted, load/show the independent OpenAI sharing consent (5.1.2).
   if (!MOCK_VOICE) {
-    if (settings.isPending) {
+    if (micAccess === 'checking' || (micAccess === 'granted' && settings.isPending)) {
       return <View style={[styles.screen, { paddingTop: insets.top + 24 }]} />;
     }
-    if (!consented) {
+    if (micAccess === 'granted' && !consented) {
       return <VoiceConsentGate onAllow={grantConsent} onDeny={cancel} />;
     }
   }
+
+  const micBlocked = !MOCK_VOICE && micAccess === 'denied';
+  const displayError = micBlocked
+    ? 'Turn on the microphone to log sets by voice.'
+    : error;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 24 }]}>
@@ -311,7 +320,7 @@ export default function VoiceRecordScreen() {
         <View style={styles.readout}>
           <Text style={styles.timer}>{mmss(seconds)}</Text>
           <Text style={styles.subtle}>
-            {error ?? 'KEEP TALKING · NOTHING IS SAVED YET'}
+            {displayError ?? 'KEEP TALKING · NOTHING IS SAVED YET'}
           </Text>
         </View>
       </View>

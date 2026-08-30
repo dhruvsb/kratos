@@ -29,7 +29,7 @@ export type AppSettings = {
    *  granted before the first audio ever leaves the device — the voice recorder
    *  gates on it (src/app/voice/record.tsx) and Settings can revoke it. Default
    *  false so a fresh install is never in a shared-with-third-party state until the
-   *  user affirmatively taps Allow. */
+   *  user affirmatively agrees. */
   voiceAiConsent: boolean;
 };
 

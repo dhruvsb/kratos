@@ -3,8 +3,10 @@
 // specific, revocable in-app consent BEFORE the first upload — a privacy-policy
 // mention alone is not enough).
 //
-// The voice recorder (src/app/voice/record.tsx) renders this instead of starting
-// the mic until the user taps Allow; the choice is persisted in settings
+// The voice recorder (src/app/voice/record.tsx) renders this only AFTER the native
+// iOS microphone decision has completed. It is data-sharing consent, not a custom
+// microphone pre-prompt. Recording starts only after the user agrees; the choice
+// is persisted in settings
 // (`voiceAiConsent`) and revocable in Settings → PRIVACY. It names the specific
 // provider (OpenAI), the specific data (the audio recording), and the purpose
 // (transcription), which is exactly what reviewers check for.
@@ -70,7 +72,7 @@ export function VoiceConsentGate({
           }}
           style={styles.allowBtn}
         >
-          <Text style={styles.allowText}>Allow voice logging</Text>
+          <Text style={styles.allowText}>Agree &amp; continue</Text>
         </Pressable>
         <Pressable
           onPress={() => {
@@ -80,7 +82,7 @@ export function VoiceConsentGate({
           style={styles.denyBtn}
           hitSlop={8}
         >
-          <Text style={styles.denyText}>Not now</Text>
+          <Text style={styles.denyText}>Use manual logging</Text>
         </Pressable>
       </View>
     </View>

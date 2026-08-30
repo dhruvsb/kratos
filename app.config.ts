@@ -43,15 +43,9 @@ const config: ExpoConfig = {
       // at build time so every upload skips the manual ITSAppUsesNonExemptEncryption
       // prompt in App Store Connect. false = exempt (standard encryption only).
       ITSAppUsesNonExemptEncryption: false,
-      // Apple's SERVER-SIDE upload validator (stricter than Xcode's local check)
-      // rejected build 1.0.0(1) on 2026-08-16 with ITMS-90683 for these two: linked
-      // SDKs reference the Speech Recognition API (expo-speech-recognition) and the
-      // Photo Library API (image stack, e.g. SDWebImage via expo-image). The app does
-      // not actively use either, but Apple requires the purpose string whenever the
-      // API is *referenced* ("your app might not use these APIs, a purpose string is
-      // still required"). Suppressing them fails the upload — they MUST be present.
-      NSSpeechRecognitionUsageDescription:
-        'Allow Kratos to transcribe your speech so you can log sets by voice.',
+      // Apple's server-side upload validator requires this because a linked image
+      // SDK references the Photo Library API, even though Kratos does not expose a
+      // photo-picker feature. Build 1 failed validation when the key was absent.
       NSPhotoLibraryUsageDescription:
         'Allow Kratos to save images to your photo library.',
     },
@@ -85,16 +79,10 @@ const config: ExpoConfig = {
         imageWidth: 104,
       },
     ],
-    // NOTE: expo-speech-recognition's config plugin is intentionally NOT listed.
-    // The shipping voice path is cloud ASR (expo-audio → the `transcribe` edge
-    // function); on-device speech recognition (src/lib/stt.ts) is unreachable dead
-    // code. Declaring NSSpeechRecognitionUsageDescription for a feature that never
-    // runs is an App Store rejection risk (a usage string with no corresponding
-    // functionality), so the plugin is dropped. The microphone permission string
-    // the live recorder needs is supplied by expo-audio below.
-    // Audio recording for cloud ASR (design "Voice Logging" 1a): the recorder
-    // captures a clip that the `transcribe` edge function sends to gpt-transcribe.
-    // (expo-speech-recognition also declares mic usage; both strings are harmless.)
+    // Audio recording for cloud ASR: expo-audio captures a foreground-only clip
+    // that the `transcribe` edge function sends to OpenAI. The old, unreachable
+    // expo-speech-recognition prototype and native dependency were removed so the
+    // binary exposes only the microphone permission used by the shipping feature.
     [
       'expo-audio',
       {

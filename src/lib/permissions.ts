@@ -1,16 +1,17 @@
-// The one place that asks iOS for a permission and explains the answer.
+// The one place that asks iOS for a permission and reports the answer.
 //
 // Why it exists: iOS shows a system permission alert exactly ONCE per install,
 // the first time the app asks while the status is still "undetermined". After
 // that, `request…` resolves instantly with the remembered answer and nothing is
-// shown. So an app must (a) ask at the moment the user opts in — not deep inside
-// a screen they may never reach — and (b) when the answer is already "denied",
-// stop pretending and hand the user a button to iOS Settings.
+// shown. Kratos asks only when the user invokes the protected feature. It never
+// puts an app-authored permission explanation or choice in front of the native
+// prompt (App Review Guideline 5.1.1(iv)). A denied state is handled inline by
+// the feature screen, which offers an explicit route to iOS Settings.
 //
 // Both permission surfaces Kratos ships (microphone for voice logging, Apple
 // Health for the gap-fill sync) go through here so the flow, and the copy, match.
 import { AudioModule } from 'expo-audio';
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import {
   healthAuthorizationRequestStatus,
   isHealthAvailable,
@@ -27,43 +28,19 @@ export async function micPermissionState(): Promise<PermissionState> {
   return p.canAskAgain ? 'undetermined' : 'denied';
 }
 
-/** Offer the trip to iOS Settings for a permission the app can no longer ask for. */
-function offerSettings(title: string, body: string): void {
-  Alert.alert(title, body, [
-    { text: 'Not now', style: 'cancel' },
-    { text: 'Open Settings', onPress: () => void Linking.openSettings() },
-  ]);
-}
-
 /**
- * Make sure Kratos can use the microphone, showing the native iOS permission
- * alert when that's still possible.
- *
- * @param explain when true and access was already denied, offer iOS Settings.
+ * Request microphone access directly when iOS can still ask. This function
+ * deliberately has no pre-prompt or follow-up alert; the recorder owns its
+ * denied-state UI, and the native prompt owns the permission decision.
  * @returns whether recording is allowed right now.
  */
-export async function ensureMicPermission(explain = true): Promise<boolean> {
+export async function ensureMicPermission(): Promise<boolean> {
   const state = await micPermissionState();
   if (state === 'granted') return true;
   if (state === 'undetermined') {
-    // The native "…would like to access the microphone" alert fires here.
+    // The native "…would like to access the microphone" alert fires immediately.
     const res = await AudioModule.requestRecordingPermissionsAsync();
-    if (res.granted) return true;
-    // Declined at the system alert: iOS won't ask again, so say what that means
-    // and where to undo it rather than leaving a switch that quietly does nothing.
-    if (explain) {
-      offerSettings(
-        'Voice logging needs the microphone',
-        'Kratos can’t hear your sets without it. You can turn the microphone on anytime in Settings › Kratos.'
-      );
-    }
-    return false;
-  }
-  if (explain) {
-    offerSettings(
-      'Microphone access is off',
-      'Kratos needs the microphone to log sets by voice. You can turn it on in Settings › Kratos › Microphone.'
-    );
+    return res.granted;
   }
   return false;
 }

@@ -28,7 +28,7 @@ import { GOAL_PRESETS, THEME_MODES, useSettings, useUpdateSettings } from '@/dat
 import { useBackups, useRunBackupNow, useWeeklyBackup } from '@/data/backup';
 import { PRIVACY_POLICY_URL } from '@/lib/urls';
 import { userMessage } from '@/lib/errors';
-import { ensureHealthPermission, ensureMicPermission, openHealthAccessSettings } from '@/lib/permissions';
+import { ensureHealthPermission, openHealthAccessSettings } from '@/lib/permissions';
 import { font, radius, space, tracking, type Theme } from '@/theme/tokens';
 import { useTheme, useThemeMode } from '@/theme/ThemeProvider';
 
@@ -248,14 +248,23 @@ export default function SettingsScreen() {
     );
   }
 
-  // Turning voice logging on here is the user opting in, so it's also the moment
-  // to ask iOS for the microphone: the system alert appears exactly once per
-  // install, and burying it inside the recorder means a user who enables the
-  // feature from Settings never sees it. If access was already refused,
-  // ensureMicPermission offers the trip to iOS Settings instead.
-  async function toggleVoiceLogging(on: boolean) {
-    updateSettings.mutate({ voiceAiConsent: on });
-    if (on) await ensureMicPermission();
+  // This control manages third-party data-sharing consent only. It NEVER asks for
+  // microphone permission; the native prompt appears only after the user taps a
+  // microphone feature. Enabling requires an explicit OpenAI disclosure, while
+  // disabling remains immediate and revokes future recording/upload.
+  function toggleVoiceLogging(on: boolean) {
+    if (!on) {
+      updateSettings.mutate({ voiceAiConsent: false });
+      return;
+    }
+    Alert.alert(
+      'Send voice recordings to OpenAI?',
+      'Kratos sends each voice recording to OpenAI to transcribe exercises, weights and reps. It is used only for voice logging, never for advertising or tracking.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Agree', onPress: () => updateSettings.mutate({ voiceAiConsent: true }) },
+      ]
+    );
   }
 
   // Apple Health gap-fill (iOS-only). Reads strength sessions from Health and
@@ -413,7 +422,7 @@ export default function SettingsScreen() {
               label: 'Voice logging (sends audio to OpenAI)',
               toggle: true,
               on: s.voiceAiConsent,
-              onPress: () => void toggleVoiceLogging(!s.voiceAiConsent),
+              onPress: () => toggleVoiceLogging(!s.voiceAiConsent),
             },
           ],
         },
